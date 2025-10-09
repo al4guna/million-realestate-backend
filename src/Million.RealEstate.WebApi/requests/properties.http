@@ -1,0 +1,67 @@
+### 🏡 Million Real Estate — Properties (HTTP tests)
+# Usar con REST Client (VS Code) o HTTPYac
+@baseUrl = http://localhost:5133/api
+
+### GET all properties
+GET {{baseUrl}}/properties
+Accept: application/json
+
+### GET property by id
+# Reemplaza {{id}} por el IdProperty (GUID)
+GET {{baseUrl}}/properties/{{id}}
+Accept: application/json
+
+### Filter by name (query)
+GET {{baseUrl}}/properties?name=Miami
+Accept: application/json
+
+### Filter by address
+GET {{baseUrl}}/properties?address=New%20York
+Accept: application/json
+
+### Filter by price range
+GET {{baseUrl}}/properties?minPrice=2000000&maxPrice=8000000
+Accept: application/json
+
+### Create property (POST)
+POST {{baseUrl}}/properties
+Content-Type: application/json
+
+{
+  "idOwner": "REPLACE_WITH_OWNER_GUID",
+  "ownerName": "John Anderson",
+  "name": "Sample Property from HTTP",
+  "address": "100 Example Ave, City, Country",
+  "price": 1250000.00,
+  "codeInternal": "HTTP-TEST-001",
+  "year": 2024,
+  "images": [
+    {
+      "idPropertyImage": "00000000-0000-0000-0000-000000000000",
+      "file": "https://cdn.millionluxury.com/image-resizing?image=https://static.millionluxury.com/spinfile/Spin/Data/Estate/IMG/b2e9b431-a6f5-4468-91d5-9e5168a4dee4.jpg?v=747&width=672&height=824",
+      "enabled": true
+    }
+  ],
+  "traces": []
+}
+
+### Update property (PUT)
+# Reemplaza {{id}} con el IdProperty a actualizar
+PUT {{baseUrl}}/properties/{{id}}
+Content-Type: application/json
+
+{
+  "idProperty": "{{id}}",
+  "idOwner": "REPLACE_WITH_OWNER_GUID",
+  "ownerName": "John Anderson",
+  "name": "Updated Property Name",
+  "address": "Updated Address 123",
+  "price": 1300000.00,
+  "codeInternal": "HTTP-TEST-001",
+  "year": 2024,
+  "images": [],
+  "traces": []
+}
+
+### Delete property
+DELETE {{baseUrl}}/properties/{{id}}

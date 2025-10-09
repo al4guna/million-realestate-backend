@@ -1,0 +1,37 @@
+### 🧑‍💼 Million Real Estate — Owners (HTTP tests)
+@baseUrl = http://localhost:5133/api
+
+### GET all owners
+GET {{baseUrl}}/owners
+Accept: application/json
+
+### GET owner by id
+# Reemplaza {{id}} por IdOwner (GUID)
+GET {{baseUrl}}/owners/{{id}}
+Accept: application/json
+
+### Create owner (POST)
+POST {{baseUrl}}/owners
+Content-Type: application/json
+
+{
+  "name": "HTTP Owner Test",
+  "address": "200 Owner St, City",
+  "photo": "https://cdn.millionluxury.com/owners/http-owner.jpg",
+  "birthday": "1985-01-15T00:00:00Z"
+}
+
+### Update owner (PUT)
+PUT {{baseUrl}}/owners/{{id}}
+Content-Type: application/json
+
+{
+  "idOwner": "{{id}}",
+  "name": "Updated Owner Name",
+  "address": "Updated Address 200",
+  "photo": "https://cdn.millionluxury.com/owners/updated.jpg",
+  "birthday": "1985-01-15T00:00:00Z"
+}
+
+### Delete owner
+DELETE {{baseUrl}}/owners/{{id}}

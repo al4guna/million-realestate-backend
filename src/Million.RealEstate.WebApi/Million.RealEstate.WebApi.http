@@ -1,6 +1,0 @@
-@Million.RealEstate.WebApi_HostAddress = http://localhost:5133
-
-GET {{Million.RealEstate.WebApi_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###

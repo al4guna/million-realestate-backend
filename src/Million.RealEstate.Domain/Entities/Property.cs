@@ -45,6 +45,7 @@ public class Property
     /// <summary>
     /// Gets or sets the unique identifier of the property owner.
     /// </summary>
+    [BsonRepresentation(BsonType.String)]
     public Guid IdOwner { get; set; }
 
     /// <summary>

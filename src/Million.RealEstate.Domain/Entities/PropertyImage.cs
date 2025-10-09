@@ -19,6 +19,7 @@ public class PropertyImage
     /// <summary>
     /// Gets or sets the unique identifier of the associated property.
     /// </summary>
+    [BsonRepresentation(BsonType.String)]
     public Guid IdProperty { get; set; }
 
     /// <summary>

@@ -1,6 +1,7 @@
 using Million.RealEstate.Application.Interfaces;
 using Million.RealEstate.Infrastructure.Persistence;
 using Million.RealEstate.Infrastructure.Repositories;
+using Million.RealEstate.Infrastructure.Seed;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -30,11 +31,12 @@ builder.Services.AddSwaggerGen(options =>
 
 var app = builder.Build();
 
-// Initialize MongoDB indexes
+// Initialize MongoDB indexes and seed database
 using (var scope = app.Services.CreateScope())
 {
     var mongoContext = scope.ServiceProvider.GetRequiredService<MongoDbContext>();
     await mongoContext.InitializeIndexesAsync();
+    await DbSeeder.SeedAsync(mongoContext);
 }
 
 // Configure the HTTP request pipeline

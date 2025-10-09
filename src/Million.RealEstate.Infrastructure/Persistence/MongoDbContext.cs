@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using MongoDB.Driver;
@@ -26,6 +27,12 @@ public class MongoDbContext
         var client = new MongoClient(connectionString);
         _database = client.GetDatabase(databaseName);
     }
+    
+    // 🔹 Propiedad para obtener el nombre de la base
+    public string DatabaseName => _database.DatabaseNamespace.DatabaseName;
+
+    // (opcional) acceso directo a la base si necesitas operaciones personalizadas
+    public IMongoDatabase Database => _database;
 
     /// <summary>
     /// Gets the Properties collection.

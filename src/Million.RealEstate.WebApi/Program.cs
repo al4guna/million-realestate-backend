@@ -5,8 +5,22 @@ using Million.RealEstate.Infrastructure.Seed;
 
 var builder = WebApplication.CreateBuilder(args);
 
+const string CorsPolicy = "AllowAll";
+
 // Add services to the container
 builder.Services.AddControllers();
+
+// Configure CORS
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(name: CorsPolicy, policy =>
+    {
+        policy
+            .AllowAnyOrigin()
+            .AllowAnyMethod()
+            .AllowAnyHeader();
+    });
+});
 
 // Configure MongoDB
 builder.Services.AddSingleton<MongoDbContext>();
@@ -51,6 +65,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseCors(CorsPolicy);
 
 app.UseAuthorization();
 

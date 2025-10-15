@@ -143,4 +143,76 @@ public class PropertyRepository : IPropertyRepository
         var filter = Builders<Property>.Filter.Eq(p => p.IdProperty, id);
         await _context.Properties.DeleteOneAsync(filter);
     }
+
+    /// <inheritdoc/>
+    public async Task<PaginatedResultDto<PropertyListDto>> GetFilteredPaginatedAsync(
+        string? name,
+        string? address,
+        decimal? minPrice,
+        decimal? maxPrice,
+        int pageNumber,
+        int pageSize)
+    {
+        var filterBuilder = Builders<Property>.Filter;
+        var filter = FilterDefinition<Property>.Empty;
+
+        // Apply name filter with case-insensitive regex
+        if (!string.IsNullOrWhiteSpace(name))
+        {
+            filter &= filterBuilder.Regex(p => p.Name, new MongoDB.Bson.BsonRegularExpression(name, "i"));
+        }
+
+        // Apply address filter with case-insensitive regex
+        if (!string.IsNullOrWhiteSpace(address))
+        {
+            filter &= filterBuilder.Regex(p => p.Address, new MongoDB.Bson.BsonRegularExpression(address, "i"));
+        }
+
+        // Apply minimum price filter
+        if (minPrice.HasValue)
+        {
+            filter &= filterBuilder.Gte(p => p.Price, minPrice.Value);
+        }
+
+        // Apply maximum price filter
+        if (maxPrice.HasValue)
+        {
+            filter &= filterBuilder.Lte(p => p.Price, maxPrice.Value);
+        }
+
+        // Get total count for pagination
+        var totalItems = await _context.Properties.CountDocumentsAsync(filter);
+
+        // Calculate pagination values
+        var skip = (pageNumber - 1) * pageSize;
+        var totalPages = (int)Math.Ceiling((double)totalItems / pageSize);
+
+        // Get paginated properties
+        var properties = await _context.Properties
+            .Find(filter)
+            .Skip(skip)
+            .Limit(pageSize)
+            .ToListAsync();
+
+        // Map to PropertyListDto and select first enabled image
+        var propertyDtos = properties.Select(p => new PropertyListDto
+        {
+            IdProperty = p.IdProperty,
+            IdOwner = p.IdOwner,
+            OwnerName = p.OwnerName,
+            Name = p.Name,
+            Address = p.Address,
+            Price = p.Price,
+            Image = p.Images?.FirstOrDefault(img => img.Enabled)?.File ?? string.Empty
+        }).ToList();
+
+        return new PaginatedResultDto<PropertyListDto>
+        {
+            Data = propertyDtos,
+            CurrentPage = pageNumber,
+            TotalPages = totalPages,
+            PageSize = pageSize,
+            TotalItems = (int)totalItems
+        };
+    }
 }

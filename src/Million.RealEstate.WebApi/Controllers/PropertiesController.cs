@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
+using Million.RealEstate.Application.Configuration;
 using Million.RealEstate.Application.DTOs;
 using Million.RealEstate.Application.Interfaces;
 using Million.RealEstate.Domain.Entities;
@@ -16,34 +18,53 @@ namespace Million.RealEstate.WebApi.Controllers;
 public class PropertiesController : ControllerBase
 {
     private readonly IPropertyRepository _propertyRepository;
+    private readonly PaginationSettings _paginationSettings;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="PropertiesController"/> class.
     /// </summary>
     /// <param name="propertyRepository">The property repository.</param>
-    public PropertiesController(IPropertyRepository propertyRepository)
+    /// <param name="paginationSettings">The pagination settings.</param>
+    public PropertiesController(
+        IPropertyRepository propertyRepository,
+        IOptions<PaginationSettings> paginationSettings)
     {
         _propertyRepository = propertyRepository ?? throw new ArgumentNullException(nameof(propertyRepository));
+        _paginationSettings = paginationSettings?.Value ?? throw new ArgumentNullException(nameof(paginationSettings));
     }
 
     /// <summary>
-    /// Gets a filtered list of properties.
+    /// Gets a filtered and paginated list of properties.
     /// </summary>
     /// <param name="name">Optional property name filter.</param>
     /// <param name="address">Optional property address filter.</param>
     /// <param name="minPrice">Optional minimum price filter.</param>
     /// <param name="maxPrice">Optional maximum price filter.</param>
-    /// <returns>A list of properties matching the filter criteria.</returns>
+    /// <param name="pageNumber">The page number to retrieve (default: 1).</param>
+    /// <returns>A paginated list of properties matching the filter criteria.</returns>
     [HttpGet]
-    [ProducesResponseType(typeof(List<PropertyListDto>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<List<PropertyListDto>>> GetProperties(
+    [ProducesResponseType(typeof(PaginatedResultDto<PropertyListDto>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<PaginatedResultDto<PropertyListDto>>> GetProperties(
         [FromQuery] string? name,
         [FromQuery] string? address,
         [FromQuery] decimal? minPrice,
-        [FromQuery] decimal? maxPrice)
+        [FromQuery] decimal? maxPrice,
+        [FromQuery] int? pageNumber = null)
     {
-        var properties = await _propertyRepository.GetFilteredAsync(name, address, minPrice, maxPrice);
-        return Ok(properties);
+        // Use configured defaults
+        var actualPageNumber = pageNumber ?? 1;
+        var actualPageSize = _paginationSettings.DefaultPageSize;
+
+        // Validate page number
+        if (actualPageNumber < 1)
+        {
+            actualPageNumber = 1;
+        }
+
+        var paginatedProperties = await _propertyRepository.GetFilteredPaginatedAsync(
+            name, address, minPrice, maxPrice, actualPageNumber, actualPageSize);
+
+        return Ok(paginatedProperties);
     }
 
     /// <summary>

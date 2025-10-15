@@ -1,3 +1,4 @@
+using Million.RealEstate.Application.Configuration;
 using Million.RealEstate.Application.Interfaces;
 using Million.RealEstate.Infrastructure.Persistence;
 using Million.RealEstate.Infrastructure.Repositories;
@@ -6,6 +7,10 @@ using Million.RealEstate.Infrastructure.Seed;
 var builder = WebApplication.CreateBuilder(args);
 
 const string CorsPolicy = "AllowAll";
+
+// Configure settings
+builder.Services.Configure<PaginationSettings>(
+    builder.Configuration.GetSection("Pagination"));
 
 // Add services to the container
 builder.Services.AddControllers();
